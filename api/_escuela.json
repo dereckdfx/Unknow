@@ -845,9 +845,7 @@
     "orientadores": [
      "Jesús"
     ],
-    "amigos": [
-     "rebollar-carranza-dereck-josue"
-    ]
+    "amigos": []
    },
    {
     "nombre": "Cardona Cortes Rodrigo",
@@ -899,9 +897,7 @@
     "orientadores": [
      "Jesús"
     ],
-    "amigos": [
-     "rebollar-carranza-dereck-josue"
-    ]
+    "amigos": []
    },
    {
     "nombre": "Cedillo Perez Hanna Yamilet",
@@ -1010,8 +1006,7 @@
     "slug": "ian-josue",
     "aka": "Ian Josue",
     "amigos": [
-     "iker-mendez",
-     "rebollar-carranza-dereck-josue"
+     "iker-mendez"
     ],
     "familia": [
      {
@@ -1164,9 +1159,7 @@
     "orientadores": [
      "Jesús"
     ],
-    "amigos": [
-     "rebollar-carranza-dereck-josue"
-    ]
+    "amigos": []
    },
    {
     "nombre": "Hernandez Granciano Valentina",
@@ -1184,9 +1177,7 @@
     "orientadores": [
      "Jesús"
     ],
-    "amigos": [
-     "rebollar-carranza-dereck-josue"
-    ]
+    "amigos": []
    },
    {
     "nombre": "Jimenez Ortega Itamar Alexander",
@@ -1238,9 +1229,7 @@
     "orientadores": [
      "Jesús"
     ],
-    "amigos": [
-     "rebollar-carranza-dereck-josue"
-    ]
+    "amigos": []
    },
    {
     "nombre": "Luna Garcia Dorian Yael",
@@ -1275,9 +1264,7 @@
     "orientadores": [
      "Jesús"
     ],
-    "amigos": [
-     "rebollar-carranza-dereck-josue"
-    ]
+    "amigos": []
    },
    {
     "nombre": "Mendez Leon Iker Santiago",
@@ -1304,7 +1291,6 @@
      "gordillo-salazar-eithan-emanuel",
      "perez-rios-zoe-janete",
      "ian-josue",
-     "rebollar-carranza-dereck-josue",
      "popoca-molina-maximiliano-yolotl",
      "santiesteban-garcia-anyelina"
     ],
@@ -1411,8 +1397,7 @@
     "slug": "perez-rios-zoe-janete",
     "aka": "Zoe",
     "amigos": [
-     "iker-mendez",
-     "rebollar-carranza-dereck-josue"
+     "iker-mendez"
     ],
     "verificado": "#1d9bf0",
     "mostrar": "Zoe",
@@ -1448,8 +1433,7 @@
      "Maximiliano"
     ],
     "amigos": [
-     "iker-mendez",
-     "rebollar-carranza-dereck-josue"
+     "iker-mendez"
     ],
     "maestros": [
      "Edgar Bucio",
@@ -1484,65 +1468,6 @@
     ],
     "orientadores": [
      "Jesús"
-    ]
-   },
-   {
-    "nombre": "Dereck J.",
-    "slug": "rebollar-carranza-dereck-josue",
-    "aka": "Dereck J., Dereck DFX, Sam 911 Dress",
-    "alias": [
-     "Dereck",
-     "Dereck Josue",
-     "Derek",
-     "Rebollar Carranza"
-    ],
-    "amigos": [
-     "iker-mendez",
-     "perez-rios-zoe-janete",
-     "popoca-molina-maximiliano-yolotl",
-     "ian-josue",
-     "santiesteban-garcia-anyelina",
-     "sanchez-cervantes-mya-kamila",
-     "alondra-castro",
-     "bobadilla-mendez-angel-david",
-     "leyva-padilla-shamaly-naollin",
-     "valentina-hernandez",
-     "axel-hernandez",
-     "emiliano-martinez"
-    ],
-    "foto": "/img/dereck-j-2.jpg",
-    "tema": "tarjeta",
-    "verificado": "#ffd400",
-    "miembro_desde": "11 de octubre de 2026",
-    "banner": "11:11",
-    "verif_motivos": [
-     "Verificó y registró su perfil en Unknow",
-     "Es artista",
-     "Pertenece a una empresa"
-    ],
-    "logo_unknow": true,
-    "maestros": [
-     "Edgar Bucio",
-     "Nel",
-     "Hilda",
-     "Oscar",
-     "Julia",
-     "Angelica",
-     "Luis Fernando"
-    ],
-    "orientadores": [
-     "Jesús"
-    ],
-    "gustos": [
-     "Charli xcx",
-     "Six Sex",
-     "Melanie Martinez",
-     "Olivia Rodrigo",
-     "Sabrina Carpenter",
-     "Billie Eilish",
-     "Bb Trickz",
-     "Bad Bunny",
-     "Young Miko"
     ]
    },
    {
@@ -1680,9 +1605,7 @@
     "orientadores": [
      "Jesús"
     ],
-    "amigos": [
-     "rebollar-carranza-dereck-josue"
-    ]
+    "amigos": []
    },
    {
     "nombre": "Sanchez Diaz Giancarlo",
@@ -1706,8 +1629,7 @@
     "slug": "santiesteban-garcia-anyelina",
     "aka": "Santiesteban Garcia Anyelina",
     "amigos": [
-     "iker-mendez",
-     "rebollar-carranza-dereck-josue"
+     "iker-mendez"
     ],
     "maestros": [
      "Edgar Bucio",

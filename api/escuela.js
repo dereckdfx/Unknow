@@ -1,5 +1,6 @@
 const { checkToken } = require('./_auth');
 const data = require('./_escuela.json');
+const { scrubEscuela } = require('./_ocultos');
 
 module.exports = async (req, res) => {
   const cookie = req.headers.cookie || '';
@@ -10,5 +11,5 @@ module.exports = async (req, res) => {
     return;
   }
   res.setHeader('Cache-Control', 'private, no-store');
-  res.status(200).json(data);
+  res.status(200).json(scrubEscuela(data));
 };

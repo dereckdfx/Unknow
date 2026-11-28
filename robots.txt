@@ -1,0 +1,2 @@
+User-agent: *
+Disallow: /estudiante/juanrulfo/rebollar-carranza-dereck-josue.html

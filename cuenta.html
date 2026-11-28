@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#000000">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
-<link rel="stylesheet" href="/app.css?v=20261012a">
+<link rel="stylesheet" href="/app.css?v=20261127h">
 <title>Mi cuenta · Unknow</title>
 <style>
 .acc{max-width:440px;margin:30px auto 80px;padding:0 18px;display:flex;flex-direction:column;gap:14px}
@@ -56,8 +56,9 @@
   <a class="btn" href="/home.html" style="background:transparent;color:#fff;opacity:.7;text-align:center;text-decoration:none">← Volver</a>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="/app.js?v=20261012a"></script>
-<script src="/sb.js?v=20261012a"></script>
+<script src="/hidden-slugs.js?v=20261127h"></script>
+<script src="/app.js?v=20261127h"></script>
+<script src="/sb.js?v=20261127h"></script>
 <script>
 requireSession();
 const $=id=>document.getElementById(id);
@@ -88,7 +89,7 @@ async function init(){
   const r=await fetch('/api/escuela',{cache:'no-store'});const D=await r.json();
   const {data:taken}=await sb.from('perfiles').select('slug');
   const t=new Set((taken||[]).map(x=>x.slug));
-  people=[].concat(D.sin_clasificar,...Object.values(D.estudiantes_por_grado||{})).filter((x,i,a)=>a.findIndex(y=>y.slug===x.slug)===i&&!t.has(x.slug));
+  people=[].concat(D.sin_clasificar,...Object.values(D.estudiantes_por_grado||{})).filter((x,i,a)=>a.findIndex(y=>y.slug===x.slug)===i&&!t.has(x.slug)&&!(window.isHiddenSlug&&isHiddenSlug(x.slug)));
   window.__D=D;
   $('pick').classList.remove('hide');renderPl();
 }

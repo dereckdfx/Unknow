@@ -5,10 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#000000">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
-<link rel="stylesheet" href="/app.css?v=20261012a">
+<link rel="stylesheet" href="/app.css?v=20261127h">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&display=swap" rel="stylesheet">
 <title>Unknow</title>
+<script>if(/\/rebollar-carranza-dereck-josue\.html$/.test(location.pathname)){const m=document.createElement('meta');m.name='robots';m.content='noindex,nofollow,noarchive';document.head.appendChild(m)}</script>
 </head>
 <body>
 <div id="app">
@@ -22,25 +23,84 @@
       <div class="results" id="results" role="listbox"></div>
     </label>
   </header>
-  <main class="profile">
+  <main class="profile" id="prof" hidden>
     <div class="avatar" id="avatar"></div>
     <h1 id="nm"></h1>
     <p class="aka" id="aka"></p>
     <div class="tags" id="tags"></div>
   </main>
+  <main class="lockscreen" id="lock" hidden>
+    <div class="lockbox" id="lockbox">
+      <div class="lockico" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+      </div>
+      <h1>Perfil oculto</h1>
+      <p class="aka">Escribe el código de 32 caracteres para desbloquearlo.</p>
+      <form id="lockform" autocomplete="off">
+        <div class="lockfield">
+          <input id="lockcode" type="text" inputmode="text" maxlength="48" spellcheck="false" autocapitalize="off" autocorrect="off" autocomplete="off" aria-label="Código de 32 caracteres" placeholder=" ">
+          <label for="lockcode">Código de 32 caracteres</label>
+        </div>
+        <button type="submit" id="lockbtn" disabled>Desbloquear</button>
+        <p id="lockerr" role="alert"></p>
+      </form>
+    </div>
+  </main>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>window.SB_URL='https://lpiifwwfsfzpjgmjjlpc.supabase.co';window.SB_KEY='sb_publishable_2f2i9te8f2aSs0ujbarctw_dAmoHxtl';</script>
-<script src="/app.js?v=20261012a"></script>
+<script src="/hidden-slugs.js?v=20261127h"></script>
+<script src="/app.js?v=20261127h"></script>
 <script>
 requireSession();
 const slug=decodeURIComponent(location.pathname.split('/').pop().replace(/\.html$/,''));
-fetch('/api/escuela',{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(D=>{
-  D.maestros=D.maestros||[];D.orientadores=D.orientadores||[];const STAFF=[].concat(D.maestros.map(x=>Object.assign({_r:'m'},x)),D.orientadores.map(x=>Object.assign({_r:'o'},x)));
+const SS_KEY='unknow_hidden_unlock_v1_'+slug;
+
+function b64ToBytes(s){
+  const bin=atob(s);
+  const u=new Uint8Array(bin.length);
+  for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
+  return u;
+}
+async function decryptPkg(pkg,code){
+  const enc=new TextEncoder();
+  const salt=b64ToBytes(pkg.salt);
+  const iv=b64ToBytes(pkg.iv);
+  const data=b64ToBytes(pkg.ct);
+  const mat=await crypto.subtle.importKey('raw',enc.encode(code),'PBKDF2',false,['deriveKey']);
+  const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:pkg.iter,hash:'SHA-256'},mat,{name:'AES-GCM',length:256},false,['decrypt']);
+  const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv},key,data);
+  return JSON.parse(new TextDecoder().decode(pt));
+}
+function applyFoto(payload){
+  const p=payload&&payload.profile;
+  if(!p)return payload;
+  if(payload.foto_b64){
+    const bin=atob(payload.foto_b64);
+    const u=new Uint8Array(bin.length);
+    for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
+    const blob=new Blob([u],{type:payload.foto_mime||'image/jpeg'});
+    p.foto=URL.createObjectURL(blob);
+  }
+  return payload;
+}
+function loadEscuela(){
+  return fetch('/api/escuela',{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json()});
+}
+function findIn(D,slug){
+  D.maestros=D.maestros||[];D.orientadores=D.orientadores||[];
+  const STAFF=[].concat(D.maestros.map(x=>Object.assign({_r:'m'},x)),D.orientadores.map(x=>Object.assign({_r:'o'},x)));
   window.ALL=[].concat(D.sin_clasificar,...Object.values(D.estudiantes_por_grado||{}),D.familiares||[],STAFF);
   let a=D.sin_clasificar.find(x=>x.slug===slug),grado='Grado sin clasificar';
   if(!a){for(const g of Object.keys(D.estudiantes_por_grado||{})){const f=(D.estudiantes_por_grado[g]||[]).find(x=>x.slug===slug);if(f){a=f;grado=g;break}}}
   let fam=(D.familiares||[]).find(x=>x.slug===slug);const staff=STAFF.find(x=>x.slug===slug);
+  return {D,STAFF,a,fam,staff,grado};
+}
+function renderStudent(ctx){
+  const {D,STAFF,a,fam,staff,grado}=ctx;
+  const prof=document.getElementById('prof');
+  const lock=document.getElementById('lock');
+  lock.hidden=true;prof.hidden=false;
   const nm=document.getElementById('nm');
   if(!a&&!fam&&!staff){nm.textContent='No encontrado';document.getElementById('avatar').textContent='?';return}
   const p=a||fam||staff;
@@ -48,7 +108,7 @@ fetch('/api/escuela',{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json
   nm.textContent=p.nombre;
   document.getElementById('aka').textContent='a.k.a '+p.aka;
   document.getElementById('avatar').innerHTML=av(p);
-  const main=document.querySelector('.profile');
+  const main=prof;
   const chips=[];
   if(a)chips.push('<span class="tag">'+esc(grado==='Grado sin clasificar'?grado:'Grupo '+grado)+'</span>');
   if(fam){
@@ -63,8 +123,8 @@ fetch('/api/escuela',{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json
     const st=[].concat(D.sin_clasificar,...Object.values(D.estudiantes_por_grado||{})).filter(x=>((staff._r==='m'?x.maestros:x.orientadores)||[]).includes(staff.nombre));
     main.insertAdjacentHTML('beforeend','<section class="reveal"><h2>Escuela:</h2><div class="grid"><a class="person" href="/escuela/juanrulfo.html"><div class="pic">J</div>Juan Rulfo</a></div></section><section class="reveal"><h2>Grupos:</h2><div class="chips"><span class="chip on">3A</span></div></section><section class="reveal"><h2>Alumnos:</h2>'+(st.length?'<div class="grid">'+st.map((o,i)=>'<a class="person" style="--i:'+i+'" href="/estudiante/juanrulfo/'+o.slug+'.html"><div class="pic">'+av(o)+'</div>'+esc(dn(o))+vbadge(o)+'</a>').join('')+'</div>':'<div class="empty">Aún no hay nadie aquí.</div>')+'</section>');}
   if(a){
-    const prof=(a.maestros&&a.maestros.length)?a.maestros:[];
-    main.insertAdjacentHTML('beforeend','<section class="reveal"><h2>Maestros:</h2>'+mk(prof,'m')+'</section>'+((a.orientadores||[]).length?'<section class="reveal"><h2>Orientador:</h2>'+mk(a.orientadores,'o')+'</section>':'')+'<section class="reveal"><h2>Amigos:</h2>'+mk(a.amigos||[])+'</section><section class="reveal"><h2>Gustos:</h2><div class="chips">'+((a.gustos||[]).length?a.gustos.map((g,i)=>'<span class="chip" style="--i:'+i+'">'+esc(g)+'</span>').join(''):'<span class="empty">Aún no hay gustos.</span>')+'</div></section><section class="reveal"><h2>Comparar:</h2><div class="cmp"><input id="cq" placeholder="Compara con otra persona..." autocomplete="off"><div id="cres" class="cres"></div></div><div id="cout"></div></section>');
+    const profL=(a.maestros&&a.maestros.length)?a.maestros:[];
+    main.insertAdjacentHTML('beforeend','<section class="reveal"><h2>Maestros:</h2>'+mk(profL,'m')+'</section>'+((a.orientadores||[]).length?'<section class="reveal"><h2>Orientador:</h2>'+mk(a.orientadores,'o')+'</section>':'')+'<section class="reveal"><h2>Amigos:</h2>'+mk(a.amigos||[])+'</section><section class="reveal"><h2>Gustos:</h2><div class="chips">'+((a.gustos||[]).length?a.gustos.map((g,i)=>'<span class="chip" style="--i:'+i+'">'+esc(g)+'</span>').join(''):'<span class="empty">Aún no hay gustos.</span>')+'</div></section><section class="reveal"><h2>Comparar:</h2><div class="cmp"><input id="cq" placeholder="Compara con otra persona..." autocomplete="off"><div id="cres" class="cres"></div></div><div id="cout"></div></section>');
     const cq=document.getElementById('cq'),cres=document.getElementById('cres'),cout=document.getElementById('cout');
     const nn=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
     cq.addEventListener('input',()=>{const v=nn(cq.value.trim());if(!v){cres.innerHTML='';return}
@@ -114,8 +174,70 @@ fetch('/api/escuela',{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json
       };
     };
   }catch(err){console.error(err)}})();
-}).catch(()=>{document.getElementById('nm').textContent='No se pudo cargar'});
+}
+async function revealHidden(payload){
+  const D=await loadEscuela();
+  applyFoto(payload);
+  const ctx=findIn(D, '__none__');
+  ctx.a=payload.profile;
+  ctx.grado=payload.grado||'3A';
+  ctx.fam=null;ctx.staff=null;
+  renderStudent(ctx);
+}
+function showLock(pkg){
+  document.getElementById('prof').hidden=true;
+  document.getElementById('lock').hidden=false;
+  document.title='Perfil oculto · Unknow';
+  const input=document.getElementById('lockcode');
+  const btn=document.getElementById('lockbtn');
+  const err=document.getElementById('lockerr');
+  const box=document.getElementById('lockbox');
+  const clean=()=>input.value.replace(/[^A-Za-z0-9]/g,'').slice(0,32);
+  const sync=()=>{const v=clean();if(v!==input.value)input.value=v;btn.disabled=v.length!==32;err.textContent='';box.classList.remove('lockshake')};
+  input.addEventListener('input',sync);
+  document.getElementById('lockform').addEventListener('submit',async ev=>{
+    ev.preventDefault();
+    const code=clean();
+    if(code.length!==32){err.textContent='Ingresa un código de 32 caracteres.';return}
+    btn.disabled=true;err.textContent='';
+    try{
+      const payload=await decryptPkg(pkg,code);
+      if(!payload||!payload.profile||payload.profile.slug!==slug)throw 0;
+      try{sessionStorage.setItem(SS_KEY,JSON.stringify(payload))}catch(e){}
+      await revealHidden(payload);
+    }catch{
+      err.textContent='Código incorrecto.';
+      box.classList.remove('lockshake');void box.offsetWidth;box.classList.add('lockshake');
+      btn.disabled=false;
+    }
+  });
+  input.focus();
+}
+(async()=>{
+  try{
+    if(window.isHiddenSlug&&isHiddenSlug(slug)){
+      const r=await fetch('/api/perfil-oculto?slug='+encodeURIComponent(slug),{cache:'no-store'});
+      if(r.status===401){location.replace('/index.html');return}
+      if(r.ok){
+        const pkg=await r.json();
+        let cached=null;
+        try{cached=JSON.parse(sessionStorage.getItem(SS_KEY)||'')}catch(e){cached=null}
+        if(cached&&cached.profile&&cached.profile.slug===slug){await revealHidden(cached);return}
+        showLock(pkg);return;
+      }
+    }
+    const D=await loadEscuela();
+    const ctx=findIn(D,slug);
+    document.getElementById('lock').hidden=true;
+    document.getElementById('prof').hidden=false;
+    renderStudent(ctx);
+  }catch{
+    document.getElementById('lock').hidden=true;
+    document.getElementById('prof').hidden=false;
+    document.getElementById('nm').textContent='No se pudo cargar';
+  }
+})();
 </script>
-<script src="/search.js?v=20261012a"></script>
+<script src="/search.js?v=20261127h"></script>
 </body>
 </html>
