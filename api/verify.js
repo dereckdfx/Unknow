@@ -1,12 +1,12 @@
-const { getCode, makeToken, cookieOpts } = require('./_auth');
+const { getCodes, codeMatches, normalizeCode, makeToken, cookieOpts } = require('./_auth');
 
 module.exports = async (req, res) => {
   if (req.method !== 'POST') {
     res.status(405).json({ ok: false, error: 'Método no permitido' });
     return;
   }
-  const expected = getCode();
-  if (!expected || expected.length !== 16) {
+  const expected = getCodes();
+  if (!expected.length) {
     res.status(500).json({ ok: false, error: 'Código no configurado' });
     return;
   }
@@ -14,8 +14,8 @@ module.exports = async (req, res) => {
   if (typeof body === 'string') {
     try { body = JSON.parse(body); } catch { body = {}; }
   }
-  const code = String(body?.code || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
-  if (code.length !== 16 || code !== expected) {
+  const code = normalizeCode(body?.code);
+  if (!codeMatches(code, expected)) {
     res.status(401).json({ ok: false, error: 'Código incorrecto.' });
     return;
   }
